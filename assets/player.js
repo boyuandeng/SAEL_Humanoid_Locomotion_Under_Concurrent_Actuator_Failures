@@ -190,9 +190,19 @@ function viewYaw(on) {
 }
 $("xyBtn").onclick = () => viewYaw(false);
 $("hdBtn").onclick = () => viewYaw(true);
+// Leave the full comparison off the network until a play or seek action.
+function loadFilm() {
+  if (f.querySelector("source[src]")) return;
+  for (const source of f.querySelectorAll("source")) source.src = source.dataset.src;
+  f.preload = "auto";
+  f.load();
+}
 function jump(t) {
   manualT = t;
-  if (!manual) f.currentTime = t;
+  if (!manual) {
+    loadFilm();
+    f.currentTime = t;
+  }
   update(t);
 }
 function advance() {
@@ -210,11 +220,12 @@ function advance() {
         if (manualT >= stop) advance();
       }, 40);
     }
-  } else if (f.paused)
+  } else if (f.paused) {
+    loadFilm();
     f.play().catch((e) => {
       if (e.name === "NotSupportedError") fallback();
     });
-  else f.pause();
+  } else f.pause();
 }
 $("play").onclick = f.onclick = advance;
 $("speed").onclick = () => {
@@ -245,9 +256,10 @@ function fallback() {
 }
 f.querySelector("source:last-child").addEventListener("error", fallback);
 f.onerror = fallback;
+f.onloadedmetadata = () => {
+  if (manualT > 0 && Math.abs(f.currentTime - manualT) > 0.02) f.currentTime = manualT;
+};
 if (f.error) fallback();
-else if (f.readyState > 0) jump(0);
-else f.onloadedmetadata = () => jump(0);
 update(0);
 // Video II. One experiment clock drives the visible command and the yaw cursor.
 // During video playback the masked hardware track is the reference clock.
@@ -291,12 +303,16 @@ function stopPair() {
 }
 function seekPair(t) {
   if (hasPair) {
+    loadPair();
     if (playing) {
       waiting = true;
       generation++;
       tracks.forEach((v) => v.pause());
     }
-    for (const video of tracks) video.currentTime = t;
+    for (const video of tracks) {
+      if (video.readyState === 0) video.preload = "auto";
+      if (Math.abs(video.currentTime - t) > 0.001) video.currentTime = t;
+    }
   }
   previous = performance.now();
   paint(t);
@@ -364,11 +380,34 @@ function playPair() {
   playing = true;
   $("play2").textContent = "Ⅱ";
   previous = performance.now();
-  if (hasPair) runMedia();
+  if (hasPair) {
+    loadPair();
+    runMedia();
+  }
   frame = requestAnimationFrame(tick);
 }
-let lastCase = "";
-function choosePair() {
+let lastCase = "", pairLoaded = false;
+let observer;
+function loadPair() {
+  if (!hasPair || pairLoaded) return;
+  pairLoaded = true;
+  observer?.disconnect();
+  const files = media[fc];
+  const names = [files.sim, files.real[Math.max(0, tr)]];
+  tracks.forEach((v, i) => {
+    const name = "media/" + names[i];
+    const src = name + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? ".mp4" : ".webm");
+    if (v.error || v.getAttribute("src") !== src) {
+      if (v === sim && files.poster) v.poster = name + ".jpg";
+      else v.removeAttribute("poster");
+      v.onerror = unavailable;
+      v.preload = playhead > 0 ? "auto" : "metadata";
+      v.src = src;
+    }
+    if (Math.abs(v.currentTime - playhead) > 0.001) v.currentTime = playhead;
+  });
+}
+function choosePair(initial) {
   const t = lastCase === fc && playhead < 11.99 ? playhead : 0;
   lastCase = fc;
   stopPair();
@@ -379,22 +418,23 @@ function choosePair() {
   $("fmedia").classList.toggle("absent", !hasPair);
   $("missing").textContent = "Controller logs only · No footage for this selection";
   $("state").textContent = hasPair ? "Showing " + fc + " · Clip " + (trial + 1) : "Log replay";
-  tracks.forEach((v, i) => {
-    v.onerror = null;
-    if (!hasPair) {
+  pairLoaded = false;
+  paint(t);
+  if (!hasPair) {
+    tracks.forEach((v) => {
+      v.onerror = null;
       v.removeAttribute("src");
       v.removeAttribute("poster");
       v.load();
-      return;
-    }
-    const name = "media/" + (i ? target : files.sim);
-    if (v === sim && files.poster) v.poster = name + ".jpg";
-    else v.removeAttribute("poster");
-    v.onerror = unavailable;
-    v.src = name + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? ".mp4" : ".webm");
-    v.load();
-  });
-  seekPair(t);
+    });
+  } else if (!initial || !("IntersectionObserver" in window)) {
+    loadPair();
+  } else {
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadPair();
+    });
+    observer.observe($("fmedia"));
+  }
 }
 $("play2").onclick = sim.onclick = real.onclick = playPair;
 $("seek2").oninput = (e) => seekPair(+e.target.value);
@@ -435,7 +475,7 @@ for (let [c, d] of Object.entries(D.f))
     select();
   }),
 );
-function select() {
+function select(initial = false) {
   const d = D.f[fc];
   [...$("cases").children].forEach((b, i) => b.classList.toggle("on", "F" + (i + 4) == fc));
   [...$("runs").children].forEach((b, i) => b.classList.toggle("on", i - 1 === tr));
@@ -459,7 +499,6 @@ function select() {
       );
   });
   $("yaw").innerHTML = s + '<g id="cursor"></g>';
-  choosePair();
   [...$("runs").children].forEach((b, i) => {
     if (i) b.style.borderBottom = "3px solid " + colors[i - 1];
   });
@@ -508,8 +547,9 @@ function select() {
     );
   });
   $("big").innerHTML = big;
+  choosePair(initial);
 }
-select();
+select(true);
 let svg = "",
   xs = (i) => 80 + i * 178,
   ys = (v) => 279 - v * 2.48;
@@ -549,3 +589,21 @@ for (let j = 0; j < 6; j++) svg += txt(xs(j), 310, "N = " + (j + 1), ink, "middl
   });
 });
 $("scores").innerHTML = svg;
+
+// Keep the lower-page figure out of the initial transfer, reserving its space.
+const diagram = document.querySelector(".figure[data-src]");
+if (diagram) {
+  const reveal = () => {
+    diagram.src = diagram.dataset.src;
+    diagram.removeAttribute("data-src");
+  };
+  if ("IntersectionObserver" in window) {
+    const nearMethod = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        nearMethod.disconnect();
+        reveal();
+      }
+    }, { rootMargin: "320px" });
+    nearMethod.observe(diagram);
+  } else reveal();
+}

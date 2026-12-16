@@ -5,5 +5,5 @@ const media = {
   F5: { poster: true, sim: 'f5-sim', real: ['f5-real-1', 'f5-real-2', 'f5-real-3'] },
   F6: { sim: 'f6-sim', real: ['f6-real-1', 'f6-real-2', 'f6-real-3'] },
   F7: { sim: 'f7-sim', real: ['f7-real-1', 'f7-real-2', 'f7-real-3'] },
-  F8: { sim: null, real: [null, null, null] }
+  F8: { sim: 'f8-sim', real: ['f8-real-1', 'f8-real-2', 'f8-real-3'] }
 };

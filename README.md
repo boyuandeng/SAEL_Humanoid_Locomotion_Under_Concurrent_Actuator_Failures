@@ -7,8 +7,12 @@ Open `index.html` directly or serve this directory as a static site. All paths a
 ## Experiments
 
 - Video I uses a web encode of the original anonymized comparison. The first failure and controller change precede the experiment clock by about 3 s. The clock starts 7.59 s into the movie. The clip ends about 18 s into a 20 s log. XY is an onboard estimate expressed in the initial horizontal coordinate frame.
-- Video II plays independent simulation and hardware files side by side. F4, F5, F6 and F7 each have three hardware recordings. The case and trial selectors also cover all 15 controller logs for F4 through F8. Without a video pair the page shows the joint configurations and replays the logs. The chart uses unwrapped yaw relative to the initial sample. Per-command changes use the endpoints of each 3 s interval. Error bars in the trial summary use the sample standard deviation.
+- Video II plays independent simulation and hardware files side by side. F4 through F8 each have three hardware recordings. The case and trial selectors also cover all 15 controller logs for F4 through F8. Without a video pair the page shows the joint configurations and replays the logs. The chart uses unwrapped yaw relative to the initial sample. Per-command changes use the endpoints of each 3 s interval. Error bars in the trial summary use the sample standard deviation.
 - Hardware clips are matched by filename and aligned to the experimental phases by observed motion. The camera and controller do not share a verified timecode. Use the logs for quantitative analysis.
+
+## Loading behavior
+
+The opening comparison uses a small poster from the anonymized web copy. Playing or seeking attaches the video sources. The second player loads only the selected pair when it comes into view or a control is used. Changing trials keeps the simulation loaded and pauses both clips at the current experiment time. The method figure loads within 320 pixels of the viewport. Fonts use WOFF2 with a TrueType fallback.
 
 ## Media
 

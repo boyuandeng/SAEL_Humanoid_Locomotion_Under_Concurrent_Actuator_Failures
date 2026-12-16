@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAEL · Humanoid Locomotion Under Concurrent Actuator Failures</title>
-    <link rel="stylesheet" href="assets/style.css" />
+    <link rel="stylesheet" href="assets/style.css?v=8" />
   </head>
   <body id="top">
     <div class="top">
@@ -47,12 +47,12 @@
         <div class="player">
           <div class="panes">
             <div class="media">
-              <video playsinline muted preload="metadata" id="film">
+              <video playsinline muted preload="none" poster="media/video1-preview.webp" id="film">
                 <source
-                  src="media/video1.mp4"
+                  data-src="media/video1.mp4"
                   type='video/mp4; codecs="avc1.64001F"'
                 />
-                <source src="media/video1.webm" type="video/webm" /></video
+                <source data-src="media/video1.webm" type="video/webm" /></video
               ><span class="tag">Simulation</span><span class="tag real">Real robot</span>
             </div>
             <aside>
@@ -192,8 +192,7 @@
           <b>Reading the trials.</b> Each row shows the net yaw change over one command. All trials
           shows the mean and sample standard deviation across three runs. Select a trial to switch
           the hardware clip. All trials shows clip 1. Clips are paired by file number and
-          approximately aligned by motion, without a shared timecode. Selections without footage
-          replay the recorded yaw and show the failed joints.
+          approximately aligned by motion, without a shared timecode.
         </p>
       </section>
       <section id="method">
@@ -206,7 +205,7 @@
         </p>
         <img
           class="figure"
-          src="assets/framework.png"
+          data-src="assets/framework.png" decoding="async" width="1546" height="764"
           alt="Training pipeline from Figure 1 of the manuscript"
         />
       </section>
@@ -233,7 +232,7 @@
       <span>Ultron EVT v2.0 &nbsp; / &nbsp; SAEL</span><a href="#top">Back to top ↑</a>
     </footer>
     <script src="assets/measurements.js"></script>
-    <script src="assets/media.js"></script>
-    <script src="assets/player.js"></script>
+    <script src="assets/media.js?v=8"></script>
+    <script src="assets/player.js?v=8"></script>
   </body>
 </html>

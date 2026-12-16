@@ -1,11 +1,13 @@
 @font-face {
   font-family: DM;
-  src: url(DMSans_400Regular.ttf);
+  font-display: swap;
+  src: url(DMSans_400Regular.woff2) format("woff2"), url(DMSans_400Regular.ttf) format("truetype");
 }
 @font-face {
   font-family: DM;
+  font-display: swap;
   font-weight: 700;
-  src: url(DMSans_700Bold.ttf);
+  src: url(DMSans_700Bold.woff2) format("woff2"), url(DMSans_700Bold.ttf) format("truetype");
 }
 * {
   box-sizing: border-box;
@@ -461,6 +463,7 @@ section + section {
   margin-right: 8px;
 }
 .figure {
+  height: auto;
   width: 100%;
   max-width: 990px;
   margin: 22px auto 0;
@@ -761,3 +764,5 @@ footer {
     line-height: 1.4;
   }
 }
+
+.figure[data-src] { visibility: hidden; }
