@@ -1,21 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ultron">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAEL · Humanoid Locomotion Under Concurrent Actuator Failures</title>
-    <link rel="stylesheet" href="assets/style.css?v=10" />
+    <link rel="stylesheet" href="assets/style.css?v=11" />
+    <script defer src="assets/scene.js?v=11"></script>
   </head>
   <body id="top">
     <div class="backdrop" aria-hidden="true"></div>
-    <script>
-      if (new URLSearchParams(location.search).get("scene") === "ultron") {
-        document.documentElement.classList.add("ultron");
-        const scene = document.createElement("script");
-        scene.src = "assets/scene.js";
-        document.head.appendChild(scene);
-      }
-    </script>
     <div class="top">
       <nav aria-label="Project sections">
         <a class="brand row" href="#top" aria-label="SAEL home">

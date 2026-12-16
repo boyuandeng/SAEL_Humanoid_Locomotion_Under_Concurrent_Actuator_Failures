@@ -867,7 +867,7 @@ footer {
 .framework > span { display: inline-block; padding: 8px 2px; }
 .framework:focus-visible { outline: 2px solid var(--a); }
 
-/* Optional background preview. The regular page does not request its assets. */
+/* Ultron backdrop behind the fixed navigation and research content. */
 .backdrop { display: none; }
 .ultron body { isolation: isolate; }
 .ultron .backdrop {

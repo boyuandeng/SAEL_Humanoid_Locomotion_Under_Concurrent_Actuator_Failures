@@ -1,4 +1,4 @@
-// A user-driven preview only. Keep the two replays and all labels stationary.
+// Move only the background in response to user input.
 (() => {
   const scene = document.querySelector(".backdrop");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
