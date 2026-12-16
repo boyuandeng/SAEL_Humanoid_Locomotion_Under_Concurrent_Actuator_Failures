@@ -1,0 +1,551 @@
+const $ = (s) => document.getElementById(s),
+  teal = "#007670",
+  gray = "#587286",
+  ink = "#1e384a",
+  line = "#d9e3e6",
+  colors = ["#007670", "#566ba4", "#ba7937"],
+  f = $("film"),
+  off = 7.59,
+  stop = 25.542;
+const txt = (x, y, t, c = gray, a = "middle", s = 12) =>
+    '<text x="' +
+    x +
+    '" y="' +
+    y +
+    '" fill="' +
+    c +
+    '" text-anchor="' +
+    a +
+    '" font-size="' +
+    s +
+    '">' +
+    t +
+    "</text>",
+  ln = (x, y, u, v, c = line, w = 1) =>
+    '<path d="M' +
+    x +
+    " " +
+    y +
+    "L" +
+    u +
+    " " +
+    v +
+    '" fill="none" stroke="' +
+    c +
+    '" stroke-width="' +
+    w +
+    '"/>',
+  path = (v, c, w) =>
+    '<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="' +
+    c +
+    '" stroke-width="' +
+    w +
+    '" points="' +
+    v.join(" ") +
+    '"/>',
+  dot = (x, y, r, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
+const list = (arr) =>
+  arr.length
+    ? arr
+        .map(
+          ([j, k]) =>
+            '<div class="item ' +
+            (k == 2 ? "lk" : "pl") +
+            '"><span>' +
+            j +
+            '</span><b class="' +
+            (k == 2 ? "lk" : "pl") +
+            '">' +
+            (k == 2 ? "Position locking" : "Power loss") +
+            "</b></div>",
+        )
+        .join("")
+    : "<small>All leg actuators active</small>";
+const cmd = [
+    [-off, "Forward"],
+    [D.faults[0].t, "Hold"],
+    ...D.commands.map(([t, v], i) => [
+      t,
+      ["Forward", "Leftward", "Rotation", "Combined", "Stand"][i],
+      v,
+    ]),
+  ],
+  faults = [[-off, "Healthy", []], ...D.faults.map((e) => [e.t, e.id, e.labels])];
+function lane(id, a) {
+  a.forEach(([t, name], i) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.style.flex = (i === a.length - 1 ? stop - off : a[i + 1][0]) - t + " 1 0%";
+    b.title = "Experiment time " + t.toFixed(2) + " s";
+    b.onclick = () => jump(t + off + 0.055);
+    $(id).appendChild(b);
+  });
+}
+lane("cmd", cmd);
+lane("faults", faults);
+const X = (x) => 199 + x * 570,
+  Y = (y) => 77 - y * 570;
+let grid = "";
+for (let j = -3; j <= 1; j++) {
+  let x = X(j / 10);
+  grid += ln(x, 19, x, 191, j === 0 ? "#9eb3be" : line) + txt(x, 207, (j / 10).toFixed(1));
+}
+for (let j = -2; j <= 1; j++) {
+  let y = Y(j / 10);
+  grid +=
+    ln(28, y, 304, y, j === 0 ? "#9eb3be" : line) +
+    txt(23, y + 4, (j / 10).toFixed(1), gray, "end", 11);
+}
+grid +=
+  txt(313, 81, "X", gray, "start") + txt(199, 13, "Y") + txt(367, 21, "Top view", gray, "end");
+const pair = (p) => X(p[1]).toFixed(2) + "," + Y(p[2]).toFixed(2);
+let yawView = false,
+  prev = "";
+function update(v) {
+  let t = v - off,
+    ci = cmd.findLastIndex((a) => a[0] <= t + 0.00001),
+    fi = faults.findLastIndex((a) => a[0] <= t + 0.00001);
+  $("clock").textContent = v.toFixed(2) + " / 25.54 s";
+  $("time").textContent = t < 0 ? "Pre-run" : "t = " + t.toFixed(2) + " s";
+  $("seek").value = v;
+  if (prev !== ci + "-" + fi) {
+    $("current").textContent = [
+      "Nominal walking",
+      "Stationary hold",
+      "Forward",
+      "Leftward",
+      "Rotation",
+      "Forward + rotation",
+      "Stand",
+    ][ci];
+    $("policy").textContent = !fi ? "Nominal policy" : "Proposed policy";
+    $("vec").textContent = ci > 0 ? "(" + (cmd[ci][2] || [0, 0, 0]).join(", ") + ")" : "";
+    $("case").textContent = faults[fi][1] + "  ·  N = " + faults[fi][2].length;
+    $("faultlist").innerHTML = list(faults[fi][2]);
+    for (let [id, n] of [
+      ["cmd", ci],
+      ["faults", fi],
+    ])
+      [...$(id).children].forEach((b, i) => b.classList.toggle("on", i == n));
+    prev = ci + "-" + fi;
+  }
+  if (t < D.xy[0][0]) {
+    $("map").innerHTML = txt(185, 100, "Position log starts after the hold.", gray, "middle", 15);
+    $("readout").textContent = "Preparation · No pose samples";
+    return;
+  }
+  let k = D.xy.findIndex((q) => q[0] > t),
+    a = D.xy[k - 1],
+    b = D.xy[k],
+    q = a.map((x, j) => x + ((b[j] - x) * (t - a[0])) / (b[0] - a[0])),
+    j = D.xy.findIndex((q) => q[0] >= cmd[ci][0]),
+    x = X(q[1]),
+    y = Y(q[2]);
+  $("map").innerHTML =
+    grid +
+    path(D.xy.slice(0, j + 1).map(pair), "#92aabb", 1.8) +
+    path([...D.xy.slice(j, k), q].map(pair), teal, 2.5) +
+    dot(199, 77, 5, ink) +
+    dot(199, 77, 2.6, "white") +
+    '<g transform="translate(' +
+    x +
+    " " +
+    y +
+    ") rotate(" +
+    -q[3] +
+    ')"><path d="M18 0L-7 -8L-3 0L-7 8Z" fill="#006e6b" stroke="white" stroke-width="1.8"/></g>';
+  if (yawView) {
+    let ux = (t) => 42 + 15.35 * t,
+      uy = (y) => 145 - y * 0.74,
+      pp = (p) => ux(p[0]).toFixed(2) + "," + uy(p[3]).toFixed(2),
+      g = "";
+    for (let x = 0; x <= 20; x += 4) g += ln(ux(x), 12, ux(x), 171) + txt(ux(x), 191, x + " s");
+    for (let y of [-30, 0, 60, 120, 180])
+      g +=
+        ln(42, uy(y), 349, uy(y), y === 0 ? "#97adb9" : line) +
+        txt(37, uy(y) + 4, y + "°", gray, "end");
+    $("map").innerHTML =
+      g +
+      path(D.xy.slice(0, j + 1).map(pp), "#92aabb", 2) +
+      path([...D.xy.slice(j, k), q].map(pp), teal, 2.6) +
+      dot(ux(t), uy(q[3]), 4.5, teal);
+  }
+  $("readout").innerHTML =
+    "<span>X <b>" +
+    q[1].toFixed(3) +
+    " m</b></span><span>Y <b>" +
+    q[2].toFixed(3) +
+    " m</b></span><span>Δ yaw <b>" +
+    q[3].toFixed(1) +
+    "°</b></span>";
+}
+let manual = false,
+  timer,
+  manualT = 0;
+function viewYaw(on) {
+  yawView = on;
+  $("xyBtn").classList.toggle("on", !on);
+  $("hdBtn").classList.toggle("on", on);
+  update(manual ? manualT : f.currentTime);
+}
+$("xyBtn").onclick = () => viewYaw(false);
+$("hdBtn").onclick = () => viewYaw(true);
+function jump(t) {
+  manualT = t;
+  if (!manual) f.currentTime = t;
+  update(t);
+}
+function advance() {
+  stopPair();
+  if (manual) {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      $("play").textContent = "⏵︎";
+    } else {
+      if (manualT >= stop) manualT = 0;
+      $("play").textContent = "Ⅱ";
+      timer = setInterval(() => {
+        jump(Math.min(stop, manualT + 0.04 * f.playbackRate));
+        if (manualT >= stop) advance();
+      }, 40);
+    }
+  } else if (f.paused)
+    f.play().catch((e) => {
+      if (e.name === "NotSupportedError") fallback();
+    });
+  else f.pause();
+}
+$("play").onclick = f.onclick = advance;
+$("speed").onclick = () => {
+  f.playbackRate = f.playbackRate === 1 ? 0.5 : f.playbackRate === 0.5 ? 2 : 1;
+  $("speed").textContent = f.playbackRate + "×";
+};
+$("seek").oninput = (e) => jump(+e.target.value);
+f.onplay = () => {
+  $("play").textContent = "Ⅱ";
+  function loop() {
+    if (!f.paused) {
+      update(f.currentTime);
+      requestAnimationFrame(loop);
+    }
+  }
+  loop();
+};
+f.onpause = () => {
+  $("play").textContent = "⏵︎";
+  update(f.currentTime);
+};
+f.onseeked = () => update(f.currentTime);
+function fallback() {
+  manual = true;
+  $("i").querySelector(".caption").textContent =
+    "This browser cannot decode the video. The controls replay the log only.";
+  update(manualT);
+}
+f.querySelector("source:last-child").addEventListener("error", fallback);
+f.onerror = fallback;
+if (f.error) fallback();
+else if (f.readyState > 0) jump(0);
+else f.onloadedmetadata = () => jump(0);
+update(0);
+// Video II. One experiment clock drives the visible command and the yaw cursor.
+// During video playback the masked hardware track is the reference clock.
+const sim = $("sim"),
+  real = $("hardware"),
+  tracks = [sim, real];
+let playing = false,
+  speed = 1,
+  frame = 0,
+  hasPair = false,
+  playhead = 0,
+  previous = 0,
+  generation = 0,
+  waiting = false;
+const protocol = ["Stand", "Forward", "Rotation", "Combined"];
+function paint(t) {
+  playhead = Math.min(12, Math.max(t, 0));
+  $("seek2").value = playhead;
+  $("clock2").textContent = playhead.toFixed(2) + " / 12.00 s";
+  const step = Math.min(3, Math.floor(playhead / 3));
+  [...$("protocol").children].forEach((b, i) => b.classList.toggle("on", i === step));
+  [...$("details").children].forEach((b, i) => b.classList.toggle("active", i === step));
+  const x = 42 + 26 * playhead;
+  $("cursor").innerHTML =
+    ln(x, 10, x, 157, ink, 1.4) +
+    D.f[fc].trials
+      .map((a, i) => {
+        if (tr >= 0 && i !== tr) return "";
+        const k = Math.min(299, Math.floor(playhead * 25)),
+          v = a[k] + (a[k + 1] - a[k]) * (playhead * 25 - k);
+        return dot(x, 136 - v * 0.685, 5, "white") + dot(x, 136 - v * 0.685, 3.6, colors[i]);
+      })
+      .join("");
+}
+function stopPair() {
+  generation++;
+  playing = waiting = false;
+  cancelAnimationFrame(frame);
+  tracks.forEach((v) => v.pause());
+  $("play2").textContent = "⏵︎";
+}
+function seekPair(t) {
+  if (hasPair) {
+    if (playing) {
+      waiting = true;
+      generation++;
+      tracks.forEach((v) => v.pause());
+    }
+    for (const video of tracks) video.currentTime = t;
+  }
+  previous = performance.now();
+  paint(t);
+}
+function unavailable() {
+  if (!hasPair) return;
+  stopPair();
+  hasPair = false;
+  $("fmedia").classList.add("absent");
+  $("missing").textContent = "Video unavailable · Controller logs only";
+  $("state").textContent = "Log replay";
+}
+function runMedia() {
+  const token = ++generation;
+  tracks.forEach((v) => (v.playbackRate = speed));
+  Promise.all(tracks.map((v) => v.play())).catch((e) => {
+    if (token !== generation) return;
+    if (e.name === "NotAllowedError") {
+      stopPair();
+      $("state").textContent = "Tap play to resume";
+    } else unavailable();
+  });
+}
+function tick(now) {
+  if (!playing) return;
+  if (hasPair) {
+    if (real.ended || sim.ended || real.currentTime >= 11.995 || playhead >= 12) {
+      stopPair();
+      paint(12);
+      return;
+    }
+    if (tracks.some((v) => v.seeking || v.readyState < 3)) {
+      if (!waiting && tracks.some((v) => v.readyState < 3 && !v.seeking && v.currentTime > 0)) {
+        waiting = true;
+        generation++;
+        tracks.forEach((v) => v.pause());
+      }
+    } else if (waiting) {
+      waiting = false;
+      runMedia();
+    } else {
+      const drift = real.currentTime - sim.currentTime;
+      if (Math.abs(drift) > 0.085) seekPair(real.currentTime);
+      else sim.playbackRate = speed * (Math.abs(drift) < 0.018 ? 1 : 1 + drift * 1.15);
+      paint(real.currentTime);
+    }
+  } else {
+    paint(playhead + (Math.max(0, now - previous) * speed) / 1000);
+    if (playhead >= 12) {
+      stopPair();
+      return;
+    }
+  }
+  previous = now;
+  frame = requestAnimationFrame(tick);
+}
+function playPair() {
+  if (playing) {
+    stopPair();
+    return;
+  }
+  if (!f.paused) f.pause();
+  if (timer) advance();
+  if (playhead >= 11.995) seekPair(0);
+  playing = true;
+  $("play2").textContent = "Ⅱ";
+  previous = performance.now();
+  if (hasPair) runMedia();
+  frame = requestAnimationFrame(tick);
+}
+let lastCase = "";
+function choosePair() {
+  const t = lastCase === fc && playhead < 11.99 ? playhead : 0;
+  lastCase = fc;
+  stopPair();
+  const trial = Math.max(0, tr),
+    files = media[fc];
+  const target = files?.real[trial];
+  hasPair = Boolean(target && files.sim);
+  $("fmedia").classList.toggle("absent", !hasPair);
+  $("missing").textContent = "Controller logs only · No footage for this selection";
+  $("state").textContent = hasPair ? "Showing " + fc + " · Clip " + (trial + 1) : "Log replay";
+  tracks.forEach((v, i) => {
+    v.onerror = null;
+    if (!hasPair) {
+      v.removeAttribute("src");
+      v.removeAttribute("poster");
+      v.load();
+      return;
+    }
+    const name = "media/" + (i ? target : files.sim);
+    if (v === sim) v.poster = name + ".jpg";
+    else v.removeAttribute("poster");
+    v.onerror = unavailable;
+    v.src = name + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? ".mp4" : ".webm");
+    v.load();
+  });
+  seekPair(t);
+}
+$("play2").onclick = sim.onclick = real.onclick = playPair;
+$("seek2").oninput = (e) => seekPair(+e.target.value);
+$("speed2").onclick = () => {
+  speed = speed === 1 ? 0.5 : speed === 0.5 ? 2 : 1;
+  tracks.forEach((v) => (v.playbackRate = speed));
+  $("speed2").textContent = speed + "×";
+};
+protocol.forEach((label, i) =>
+  tab("protocol", "<span>" + i * 3 + "–" + (i * 3 + 3) + " s</span>" + label, () =>
+    seekPair(i * 3),
+  ),
+);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopPair();
+    f.pause();
+    if (timer) advance();
+  }
+});
+
+let fc = "F4",
+  tr = -1;
+function tab(id, label, fn) {
+  const b = document.createElement("button");
+  b.innerHTML = label;
+  b.onclick = fn;
+  $(id).appendChild(b);
+}
+for (let [c, d] of Object.entries(D.f))
+  tab("cases", c + " <span>N = " + d.labels.length + "</span>", () => {
+    fc = c;
+    select();
+  });
+["All trials", "Trial 1", "Trial 2", "Trial 3"].forEach((v, i) =>
+  tab("runs", v, () => {
+    tr = i - 1;
+    select();
+  }),
+);
+function select() {
+  const d = D.f[fc];
+  [...$("cases").children].forEach((b, i) => b.classList.toggle("on", "F" + (i + 4) == fc));
+  [...$("runs").children].forEach((b, i) => b.classList.toggle("on", i - 1 === tr));
+  $("fcase").textContent = fc + " · Fixed configuration";
+  $("fn").textContent = "N = " + d.labels.length;
+  $("flist").innerHTML = list(d.labels);
+  let s = "",
+    xx = (x) => 42 + x * 26,
+    yy = (y) => 136 - y * 0.685;
+  for (let y of [-30, 0, 60, 120, 180])
+    s +=
+      ln(42, yy(y), 354, yy(y), y === 0 ? "#97adb9" : line) +
+      txt(36, yy(y) + 4, y + "°", gray, "end");
+  for (let x of [0, 3, 6, 9, 12]) s += ln(xx(x), 12, xx(x), 157) + txt(xx(x), 178, x + " s");
+  d.trials.forEach((a, i) => {
+    if (tr < 0 || tr === i)
+      s += path(
+        a.map((v, j) => xx(j / 25).toFixed(1) + "," + yy(v).toFixed(2)),
+        colors[i],
+        2.2,
+      );
+  });
+  $("yaw").innerHTML = s + '<g id="cursor"></g>';
+  choosePair();
+  [...$("runs").children].forEach((b, i) => {
+    if (i) b.style.borderBottom = "3px solid " + colors[i - 1];
+  });
+  $("agg").textContent = tr < 0 ? "Mean ± SD · n = 3" : "Trial " + (tr + 1);
+  $("details").innerHTML = ["Stand", "Forward", "Rotation", "Combined"]
+    .map((s, j) => {
+      const a = d.trials.map((u) => u[75 * (j + 1)] - u[j * 75]),
+        m = a.reduce((v, i) => v + i, 0) / 3,
+        sd = Math.sqrt(a.reduce((v, i) => v + (i - m) ** 2, 0) / 2);
+      return (
+        '<div class="row result"><span>' +
+        s +
+        "</span><strong>" +
+        (tr < 0 ? m.toFixed(1) + "° ± " + sd.toFixed(1) : a[tr].toFixed(1)) +
+        "°</strong></div>"
+      );
+    })
+    .join("");
+  $("bighead").textContent = fc + " · Failed leg actuators";
+  let big = "";
+  ["Left", "Right"].forEach((side, i) => {
+    let x = 110 + i * 189;
+    big += txt(x + 60, 20, side, "white", "middle", 17);
+    ["hip roll", "hip yaw", "hip pitch", "knee pitch", "ankle pitch", "ankle roll"].forEach(
+      (key, k) => {
+        let y = 54 + k * 35,
+          m = d.labels.find((e) => e[0] === side + " " + key)?.[1];
+        if (!i) big += txt(2, y + 5, key, "#c4d7dc", "start", 15);
+        big +=
+          '<rect x="' +
+          x +
+          '" y="' +
+          (y - 14) +
+          '" width="120" height="27" rx="4" fill="' +
+          (m === 2 ? "#94353e" : m ? "#126544" : "#2a4858") +
+          '"/>' +
+          txt(
+            x + 60,
+            y + 5,
+            m === 2 ? "Locked" : m ? "Power loss" : "–",
+            m ? "white" : "#90acb9",
+            "middle",
+            14,
+          );
+      },
+    );
+  });
+  $("big").innerHTML = big;
+}
+select();
+let svg = "",
+  xs = (i) => 80 + i * 178,
+  ys = (v) => 279 - v * 2.48;
+for (let y of [0, 25, 50, 75, 100])
+  svg += ln(68, ys(y), 1000, ys(y)) + txt(56, ys(y) + 5, y + "%", gray, "end", 15);
+for (let j = 0; j < 6; j++) svg += txt(xs(j), 310, "N = " + (j + 1), ink, "middle", 16);
+[
+  [
+    [99.44, 93.29, 76.37, 51.86, 27.85, 11.02],
+    [0.2, 0.51, 0.95, 0.65, 0.08, 0.31],
+  ],
+  [
+    [98.74, 89.88, 71.71, 47.41, 24.94, 9.84],
+    [0.2, 0.36, 1.87, 3.15, 3.23, 2.21],
+  ],
+  [
+    [83.81, 58.06, 31.13, 12.62, 7.68, 3.56],
+    [7.21, 7.51, 3.78, 1.75, 1.13, 0.66],
+  ],
+].forEach(([v, e], i) => {
+  let c = ["#00736e", "#61769c", "#ba7937"][i];
+  svg += path(
+    v.map((y, j) => xs(j) + "," + ys(y)),
+    c,
+    i ? 2.5 : 4,
+  );
+  v.forEach((y, j) => {
+    const x = xs(j),
+      u = ys(y + e[j]),
+      l = ys(y - e[j]);
+    svg +=
+      ln(x, u, x, l, c, 2) +
+      ln(x - 5, u, x + 5, u, c, 2) +
+      ln(x - 5, l, x + 5, l, c, 2) +
+      dot(x, ys(y), i ? 3.7 : 5, c);
+    if (!i) svg += txt(x, ys(y) - 14, y.toFixed(2) + "%", teal, "middle", 15);
+  });
+});
+$("scores").innerHTML = svg;
