@@ -388,7 +388,7 @@ function choosePair() {
       return;
     }
     const name = "media/" + (i ? target : files.sim);
-    if (v === sim) v.poster = name + ".jpg";
+    if (v === sim && files.poster) v.poster = name + ".jpg";
     else v.removeAttribute("poster");
     v.onerror = unavailable;
     v.src = name + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? ".mp4" : ".webm");

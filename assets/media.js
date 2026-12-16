@@ -1,9 +1,9 @@
 // Only enter reviewed, anonymized clips here. All paths are relative to media/.
-// Each stem names MP4 and WebM versions. Only simulations use a separate JPG.
+// Each stem names MP4 and WebM versions. Optional simulation posters are configured per case.
 const media = {
-  F4: { sim: 'f4-sim', real: ['f4-real-1', 'f4-real-2', 'f4-real-3'] },
-  F5: { sim: 'f5-sim', real: ['f5-real-1', 'f5-real-2', 'f5-real-3'] },
-  F6: { sim: null, real: [null, null, null] },
+  F4: { poster: true, sim: 'f4-sim', real: ['f4-real-1', 'f4-real-2', 'f4-real-3'] },
+  F5: { poster: true, sim: 'f5-sim', real: ['f5-real-1', 'f5-real-2', 'f5-real-3'] },
+  F6: { sim: 'f6-sim', real: ['f6-real-1', 'f6-real-2', 'f6-real-3'] },
   F7: { sim: null, real: [null, null, null] },
   F8: { sim: null, real: [null, null, null] }
 };
