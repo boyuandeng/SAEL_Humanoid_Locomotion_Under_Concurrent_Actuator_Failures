@@ -4,22 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAEL · Humanoid Locomotion Under Concurrent Actuator Failures</title>
-    <link rel="stylesheet" href="assets/style.css?v=8" />
+    <link rel="stylesheet" href="assets/style.css?v=9" />
   </head>
   <body id="top">
     <div class="top">
-      <nav>
-        <a class="brand row" href="#top"
-          ><svg viewBox="0 0 32 32">
-            <path
-              d="M13 3L3 16L13 29M19 3L29 16L19 29"
-              fill="none"
-              stroke="#007c73"
-              stroke-width="4"
-            />
-            <circle cx="16" cy="16" r="3.5" fill="#203b50" /></svg
-          >SAEL</a
-        >
+      <nav aria-label="Project sections">
+        <a class="brand row" href="#top" aria-label="SAEL home">
+          <span class="mi"><img src="assets/mi.webp" alt="Mi" width="2048" height="1152" /></span>SAEL
+        </a>
         <div>
           <a href="#i">Video I</a><a href="#ii">Video II</a><a href="#method">Method</a
           ><a href="#results">Results</a>
@@ -70,8 +62,9 @@
               <div class="sep"></div>
               <div class="row">
                 <h3>Onboard estimate</h3>
-                <div class="legend">
-                  <button id="xyBtn" class="on">XY (m)</button><button id="hdBtn">Yaw (°)</button>
+                <div class="legend" role="group" aria-label="Estimate view">
+                  <button id="hdBtn" class="on" aria-pressed="true">Yaw (°)</button>
+                  <button id="xyBtn" aria-pressed="false">XY (m)</button>
                 </div>
               </div>
               <svg
@@ -115,19 +108,19 @@
         <p class="caption">
           <b>Reading the replay.</b> The first failure triggers a policy switch and a 3 s hold. Each
           subsequent case replaces the active failures. The experiment clock starts after the hold.
-          XY and yaw are relative to the initial pose. XY has not been validated against external
-          tracking. Teal marks the current command. The arrow shows heading in the XY view. Video
-          alignment is approximate. The recording ends about 18 s into the 20 s protocol.
+          Yaw is relative to the starting heading. The pale curve shows the full 20 s log.
+          In the XY view, teal traces the last 2 s and the arrow shows heading.
+          Position is an onboard estimate in the initial body frame, without external tracking.
+          Video alignment is approximate. The recording ends about 18 s into the protocol.
         </p>
       </section>
       <section id="ii">
         <div class="eyebrow">Video II &nbsp; / &nbsp; Fixed failures</div>
         <h2>Residual mobility under multiple actuator failures</h2>
         <p class="descr">
-          Each case adds one failed joint. Compare three hardware trials per case under the same
-          four commands.
+          Choose the number of failed joints (N), then select a hardware trial. Each configuration adds one failure.
         </p>
-        <div id="cases" class="tabs"></div>
+        <div id="cases" class="tabs" role="group" aria-label="Number of failed joints"></div>
         <div class="player">
           <div class="panes">
             <div class="media" id="fmedia">
@@ -150,16 +143,20 @@
             </div>
             <aside>
               <div class="row">
-                <h3 id="fcase"></h3>
-                <span class="mono" id="fn"></span>
+                <h3 id="fcase">Fixed configuration</h3>
+                <span id="fn"></span>
               </div>
               <div class="list" id="flist"></div>
               <div class="sep"></div>
+              <div class="row trial-heading">
+                <span id="trial-label">Select trial</span>
+                <span id="clip" aria-live="polite"></span>
+              </div>
+              <div id="runs" role="group" aria-labelledby="trial-label"></div>
               <div class="row">
                 <h3>Heading change</h3>
                 <small>Relative to start</small>
               </div>
-              <div class="legend" id="runs" style="margin: 13px 0 4px"></div>
               <svg
                 id="yaw"
                 role="img"
@@ -189,10 +186,10 @@
           </div>
         </div>
         <p class="caption">
-          <b>Reading the trials.</b> Each row shows the net yaw change over one command. All trials
-          shows the mean and sample standard deviation across three runs. Select a trial to switch
-          the hardware clip. All trials shows clip 1. Clips are paired by file number and
-          approximately aligned by motion, without a shared timecode.
+          <b>Reading the trials.</b> Select a trial to switch the recording and its yaw curve.
+          All trials plays the first recording and shows all three curves. The table reports
+          net yaw change per command as the mean ± sample standard deviation across three trials.
+          Videos are aligned by motion, without a shared timecode.
         </p>
       </section>
       <section id="method">
@@ -232,7 +229,7 @@
       <span>Ultron EVT v2.0 &nbsp; / &nbsp; SAEL</span><a href="#top">Back to top ↑</a>
     </footer>
     <script src="assets/measurements.js"></script>
-    <script src="assets/media.js?v=8"></script>
-    <script src="assets/player.js?v=8"></script>
+    <script src="assets/media.js?v=9"></script>
+    <script src="assets/player.js?v=9"></script>
   </body>
 </html>

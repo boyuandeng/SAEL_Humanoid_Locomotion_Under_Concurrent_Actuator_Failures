@@ -83,24 +83,31 @@ function lane(id, a) {
 }
 lane("cmd", cmd);
 lane("faults", faults);
-const X = (x) => 199 + x * 570,
-  Y = (y) => 77 - y * 570;
+// Preserve the logged samples and use the same pixels per metre on both axes.
+const X = (x) => 222 + x * 542, Y = (y) => 78 - y * 542;
+const pair = (p) => X(p[1]).toFixed(2) + "," + Y(p[2]).toFixed(2);
 let grid = "";
 for (let j = -3; j <= 1; j++) {
-  let x = X(j / 10);
-  grid += ln(x, 19, x, 191, j === 0 ? "#9eb3be" : line) + txt(x, 207, (j / 10).toFixed(1));
+  const x = X(j / 10);
+  grid += ln(x, 13, x, 189, j === 0 ? "#9eb3be" : line) + txt(x, 205, (j / 10).toFixed(1));
 }
 for (let j = -2; j <= 1; j++) {
-  let y = Y(j / 10);
-  grid +=
-    ln(28, y, 304, y, j === 0 ? "#9eb3be" : line) +
-    txt(23, y + 4, (j / 10).toFixed(1), gray, "end", 11);
+  const y = Y(j / 10);
+  grid += ln(42, y, 322, y, j === 0 ? "#9eb3be" : line) +
+    txt(36, y + 4, (j / 10).toFixed(1), gray, "end");
 }
-grid +=
-  txt(313, 81, "X", gray, "start") + txt(199, 13, "Y") + txt(367, 21, "Top view", gray, "end");
-const pair = (p) => X(p[1]).toFixed(2) + "," + Y(p[2]).toFixed(2);
-let yawView = false,
-  prev = "";
+grid += txt(339, 82, "X") + txt(232, 15, "Y");
+const ux = (t) => 42 + 15.35 * t, uy = (y) => 146 - y * 0.735;
+const yawPoint = (p) => ux(p[0]).toFixed(2) + "," + uy(p[3]).toFixed(2);
+let yawGrid = "";
+for (let x = 0; x <= 20; x += 4)
+  yawGrid += ln(ux(x), 14, ux(x), 170) + txt(ux(x), 191, x + " s");
+for (let y of [-30, 0, 60, 120, 180])
+  yawGrid += ln(42, uy(y), 349, uy(y), y === 0 ? "#97adb9" : line) +
+    txt(36, uy(y) + 4, y + "°", gray, "end");
+yawGrid += path(D.xy.map(yawPoint), "#b7cbd2", 2);
+const points = D.xy.map(pair);
+let yawView = true, prev = "";
 function update(v) {
   let t = v - off,
     ci = cmd.findLastIndex((a) => a[0] <= t + 0.00001),
@@ -130,45 +137,26 @@ function update(v) {
     prev = ci + "-" + fi;
   }
   if (t < D.xy[0][0]) {
-    $("map").innerHTML = txt(185, 100, "Position log starts after the hold.", gray, "middle", 15);
-    $("readout").textContent = "Preparation · No pose samples";
+    $("map").innerHTML = yawView ? yawGrid : grid;
+    $("readout").textContent = "Live values start after the hold";
     return;
   }
-  let k = D.xy.findIndex((q) => q[0] > t),
-    a = D.xy[k - 1],
-    b = D.xy[k],
-    q = a.map((x, j) => x + ((b[j] - x) * (t - a[0])) / (b[0] - a[0])),
-    j = D.xy.findIndex((q) => q[0] >= cmd[ci][0]),
-    x = X(q[1]),
-    y = Y(q[2]);
-  $("map").innerHTML =
-    grid +
-    path(D.xy.slice(0, j + 1).map(pair), "#92aabb", 1.8) +
-    path([...D.xy.slice(j, k), q].map(pair), teal, 2.5) +
-    dot(199, 77, 5, ink) +
-    dot(199, 77, 2.6, "white") +
-    '<g transform="translate(' +
-    x +
-    " " +
-    y +
-    ") rotate(" +
-    -q[3] +
-    ')"><path d="M18 0L-7 -8L-3 0L-7 8Z" fill="#006e6b" stroke="white" stroke-width="1.8"/></g>';
+  const k = D.xy.findIndex((p) => p[0] > t);
+  const a = D.xy[k - 1], b = D.xy[k];
+  const q = a.map((x, j) => x + ((b[j] - x) * (t - a[0])) / (b[0] - a[0]));
   if (yawView) {
-    let ux = (t) => 42 + 15.35 * t,
-      uy = (y) => 145 - y * 0.74,
-      pp = (p) => ux(p[0]).toFixed(2) + "," + uy(p[3]).toFixed(2),
-      g = "";
-    for (let x = 0; x <= 20; x += 4) g += ln(ux(x), 12, ux(x), 171) + txt(ux(x), 191, x + " s");
-    for (let y of [-30, 0, 60, 120, 180])
-      g +=
-        ln(42, uy(y), 349, uy(y), y === 0 ? "#97adb9" : line) +
-        txt(37, uy(y) + 4, y + "°", gray, "end");
-    $("map").innerHTML =
-      g +
-      path(D.xy.slice(0, j + 1).map(pp), "#92aabb", 2) +
-      path([...D.xy.slice(j, k), q].map(pp), teal, 2.6) +
-      dot(ux(t), uy(q[3]), 4.5, teal);
+    $("map").innerHTML = yawGrid +
+      path([...D.xy.slice(0, k), q].map(yawPoint), teal, 2.6) +
+      ln(ux(t), 14, ux(t), 170, ink, 1.2) +
+      dot(ux(t), uy(q[3]), 5.4, "white") + dot(ux(t), uy(q[3]), 3.8, teal);
+  } else {
+    const j = D.xy.findIndex((p) => p[0] >= t - 2);
+    $("map").innerHTML = grid +
+      path(points.slice(0, j + 1), "#b6c8d0", 1.2) +
+      path([...points.slice(j, k), pair(q)], teal, 2.5) +
+      dot(X(0), Y(0), 4, ink) + dot(X(0), Y(0), 2, "white") +
+      '<g transform="translate(' + X(q[1]) + ' ' + Y(q[2]) + ') rotate(' + (-q[3]) +
+      ')"><path d="M13 0L-7 -7L-4 0L-7 7Z" fill="#006e6b" stroke="white" stroke-width="1.6"/></g>';
   }
   $("readout").innerHTML =
     "<span>X <b>" +
@@ -184,6 +172,9 @@ let manual = false,
   manualT = 0;
 function viewYaw(on) {
   yawView = on;
+  $("hdBtn").setAttribute("aria-pressed", String(on));
+  $("xyBtn").setAttribute("aria-pressed", String(!on));
+  $("map").setAttribute("aria-label", on ? "Relative yaw over time" : "Onboard XY position and heading");
   $("xyBtn").classList.toggle("on", !on);
   $("hdBtn").classList.toggle("on", on);
   update(manual ? manualT : f.currentTime);
@@ -323,7 +314,7 @@ function unavailable() {
   hasPair = false;
   $("fmedia").classList.add("absent");
   $("missing").textContent = "Video unavailable · Controller logs only";
-  $("state").textContent = "Log replay";
+  $("clip").textContent = $("state").textContent = "Log replay";
 }
 function runMedia() {
   const token = ++generation;
@@ -417,7 +408,8 @@ function choosePair(initial) {
   hasPair = Boolean(target && files.sim);
   $("fmedia").classList.toggle("absent", !hasPair);
   $("missing").textContent = "Controller logs only · No footage for this selection";
-  $("state").textContent = hasPair ? "Showing " + fc + " · Clip " + (trial + 1) : "Log replay";
+  $("clip").textContent = hasPair ? "Video · Trial " + (trial + 1) : "Log replay";
+  $("state").textContent = hasPair ? "N = " + D.f[fc].labels.length + " · Trial " + (trial + 1) : "Log replay";
   pairLoaded = false;
   paint(t);
   if (!hasPair) {
@@ -465,7 +457,7 @@ function tab(id, label, fn) {
   $(id).appendChild(b);
 }
 for (let [c, d] of Object.entries(D.f))
-  tab("cases", c + " <span>N = " + d.labels.length + "</span>", () => {
+  tab("cases", "N = " + d.labels.length, () => {
     fc = c;
     select();
   });
@@ -477,9 +469,14 @@ for (let [c, d] of Object.entries(D.f))
 );
 function select(initial = false) {
   const d = D.f[fc];
-  [...$("cases").children].forEach((b, i) => b.classList.toggle("on", "F" + (i + 4) == fc));
-  [...$("runs").children].forEach((b, i) => b.classList.toggle("on", i - 1 === tr));
-  $("fcase").textContent = fc + " · Fixed configuration";
+  function highlight(id, index) {
+    [...$(id).children].forEach((button, i) => {
+      button.classList.toggle("on", i === index);
+      button.setAttribute("aria-pressed", String(i === index));
+    });
+  }
+  highlight("cases", Object.keys(D.f).indexOf(fc));
+  highlight("runs", tr + 1);
   $("fn").textContent = "N = " + d.labels.length;
   $("flist").innerHTML = list(d.labels);
   let s = "",
@@ -500,7 +497,7 @@ function select(initial = false) {
   });
   $("yaw").innerHTML = s + '<g id="cursor"></g>';
   [...$("runs").children].forEach((b, i) => {
-    if (i) b.style.borderBottom = "3px solid " + colors[i - 1];
+    if (i) b.style.setProperty("--trial", colors[i - 1]);
   });
   $("agg").textContent = tr < 0 ? "Mean ± SD · n = 3" : "Trial " + (tr + 1);
   $("details").innerHTML = ["Stand", "Forward", "Rotation", "Combined"]
@@ -517,7 +514,7 @@ function select(initial = false) {
       );
     })
     .join("");
-  $("bighead").textContent = fc + " · Failed leg actuators";
+  $("bighead").textContent = "Failed leg actuators · N = " + d.labels.length;
   let big = "";
   ["Left", "Right"].forEach((side, i) => {
     let x = 110 + i * 189;
