@@ -896,9 +896,10 @@ footer {
 .ultron .backdrop::after {
   inset: 0 auto auto calc(50% + min(30vw, 390px));
   width: clamp(220px,23vw,355px);
-  aspect-ratio: 87 / 338;
-  background: url(ultron.webp) center top / contain no-repeat;
-  filter: blur(3px);
+  /* Frame the visible 220 × 855 subject at (107, 93) within the 472 × 1000 WebP. */
+  aspect-ratio: 220 / 855;
+  background: url(ultron-hd.webp) 42.4603% 64.1379% / 214.5455% auto no-repeat;
+  filter: blur(1.6px);
   opacity: var(--strength, .56);
   transform: perspective(1200px) translate3d(var(--dx,0px),calc(96px + var(--dy,0px)),0) rotateY(var(--turn,0deg)) scale(var(--zoom,1));
   transform-origin: 50% 15%;
@@ -932,7 +933,7 @@ footer {
   .ultron .backdrop::after {
     left: 74%; width: 31vw; opacity: calc(var(--strength, .56) * .55);
     mask-image: linear-gradient(black 12%, transparent 43%);
-    filter: blur(2px);
+    filter: blur(1.1px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
