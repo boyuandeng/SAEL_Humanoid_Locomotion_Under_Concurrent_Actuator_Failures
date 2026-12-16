@@ -477,8 +477,7 @@ section + section {
 .figure {
   height: auto;
   width: 100%;
-  max-width: 990px;
-  margin: 22px auto 0;
+  background: white;
   display: block;
 }
 #results .legend {
@@ -854,4 +853,88 @@ footer {
 @media(max-width:370px) {
   #time { font-size: 13px; }
   #i .over { font-size: 11px; letter-spacing: .05em; }
+}
+
+.framework {
+  display: block;
+  margin: 22px auto 0;
+  text-align: right;
+  color: var(--a);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: zoom-in;
+}
+.framework > span { display: inline-block; padding: 8px 2px; }
+.framework:focus-visible { outline: 2px solid var(--a); }
+
+/* Optional background preview. The regular page does not request its assets. */
+.backdrop { display: none; }
+.ultron body { isolation: isolate; }
+.ultron .backdrop {
+  display: block;
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 86% 26%, #bbd9dd8c, transparent 46%),
+    radial-gradient(ellipse at 4% 0%, #ffe8d559, transparent 45%),
+    linear-gradient(115deg, #fff 16%, #f3f8fa 75%, #edf4f7);
+}
+.ultron .backdrop::before, .ultron .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ultron .backdrop::before {
+  background-image: linear-gradient(#37688312 1px,transparent 1px),
+                    linear-gradient(90deg,#37688312 1px,transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at 90% 24%,black,transparent 55%);
+}
+.ultron .backdrop::after {
+  inset: 0 auto auto calc(50% + min(30vw, 390px));
+  width: clamp(220px,23vw,355px);
+  aspect-ratio: 87 / 338;
+  background: url(ultron.webp) center top / contain no-repeat;
+  filter: blur(3px);
+  opacity: var(--strength, .56);
+  transform: perspective(1200px) translate3d(var(--dx,0px),calc(96px + var(--dy,0px)),0) rotateY(var(--turn,0deg)) scale(var(--zoom,1));
+  transform-origin: 50% 15%;
+  transition: transform .55s ease-out, opacity .26s ease-out;
+  mask-image: linear-gradient(black 10%, #0007 34%, transparent 80%);
+}
+.ultron .top { background: #ffffffed; backdrop-filter: blur(12px); }
+.ultron .hero { text-align: left; padding: 64px 0 68px; }
+.ultron .hero h1, .ultron .hero p { width: min(74%, 850px); margin-left: 0; text-wrap: pretty; }
+.ultron .hero h1 em { display: block; }
+.ultron .hero p { text-wrap: balance; }
+.ultron .player { box-shadow: 0 14px 40px #12354b10; }
+.ultron .plot, .ultron .figure { background: white; border-radius: 12px; border: 1px solid var(--b); }
+.ultron .plot { padding: 10px 0; }
+@media (max-width: 1120px) {
+  .ultron .hero h1 { font-size: 3.35vw; }
+  .ultron .hero p { width: 70%; }
+  .ultron #i .descr { max-width: 78%; }
+}
+@media (max-width: 900px) {
+  .ultron .hero { padding: 44px 0 54px; }
+  .ultron .hero h1 { font-size: clamp(28px,3.8vw,33px); text-wrap: balance; }
+  .ultron .hero h1 br { display: none; }
+  .ultron .backdrop::after { left: 75%; width: 188px; }
+}
+@media (max-width: 600px) {
+  .ultron .hero { padding: 32px 0 40px; }
+  .ultron .hero h1 { width: 82%; font-size: clamp(25px,6.9vw,32px); letter-spacing: -.95px; }
+  .ultron .hero p { width: 100%; }
+  .ultron #i .descr { max-width: none; }
+  .ultron .backdrop::after {
+    left: 74%; width: 31vw; opacity: calc(var(--strength, .56) * .55);
+    mask-image: linear-gradient(black 12%, transparent 43%);
+    filter: blur(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ultron .backdrop::after { transform: translateY(96px); transition: none; }
 }

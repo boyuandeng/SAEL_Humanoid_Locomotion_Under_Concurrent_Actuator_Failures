@@ -4,9 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAEL · Humanoid Locomotion Under Concurrent Actuator Failures</title>
-    <link rel="stylesheet" href="assets/style.css?v=9" />
+    <link rel="stylesheet" href="assets/style.css?v=10" />
   </head>
   <body id="top">
+    <div class="backdrop" aria-hidden="true"></div>
+    <script>
+      if (new URLSearchParams(location.search).get("scene") === "ultron") {
+        document.documentElement.classList.add("ultron");
+        const scene = document.createElement("script");
+        scene.src = "assets/scene.js";
+        document.head.appendChild(scene);
+      }
+    </script>
     <div class="top">
       <nav aria-label="Project sections">
         <a class="brand row" href="#top" aria-label="SAEL home">
@@ -200,11 +209,13 @@
           likelihood and KL terms. The deployed policy uses proprioceptive history and commands
           without explicit fault labels.
         </p>
-        <img
-          class="figure"
-          data-src="assets/framework.png" decoding="async" width="1546" height="764"
-          alt="Training pipeline from Figure 1 of the manuscript"
-        />
+        <a class="framework" href="assets/framework.svg" target="_blank" rel="noopener"
+           aria-label="Open the full-size training framework in a new tab">
+          <img class="figure" data-src="assets/framework.svg" decoding="async"
+               width="3024" height="1475"
+               alt="Fault-space symmetry, mirrored experience and effective-action actor-critic learning" />
+          <span>View full size <span aria-hidden="true">↗</span></span>
+        </a>
       </section>
       <section id="results">
         <div class="eyebrow">Simulation results</div>
@@ -226,7 +237,7 @@
       </section>
     </main>
     <footer>
-      <span>Ultron EVT v2.0 &nbsp; / &nbsp; SAEL</span><a href="#top">Back to top ↑</a>
+      <span>Xiaomi Ultron &nbsp; / &nbsp; SAEL</span><a href="#top">Back to top ↑</a>
     </footer>
     <script src="assets/measurements.js"></script>
     <script src="assets/media.js?v=9"></script>
