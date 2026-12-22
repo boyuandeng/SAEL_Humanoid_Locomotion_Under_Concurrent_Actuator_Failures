@@ -83,31 +83,17 @@ function lane(id, a) {
 }
 lane("cmd", cmd);
 lane("faults", faults);
-// Preserve the logged samples and use the same pixels per metre on both axes.
-const X = (x) => 222 + x * 542, Y = (y) => 78 - y * 542;
-const pair = (p) => X(p[1]).toFixed(2) + "," + Y(p[2]).toFixed(2);
-let grid = "";
-for (let j = -3; j <= 1; j++) {
-  const x = X(j / 10);
-  grid += ln(x, 13, x, 189, j === 0 ? "#9eb3be" : line) + txt(x, 205, (j / 10).toFixed(1));
-}
-for (let j = -2; j <= 1; j++) {
-  const y = Y(j / 10);
-  grid += ln(42, y, 322, y, j === 0 ? "#9eb3be" : line) +
-    txt(36, y + 4, (j / 10).toFixed(1), gray, "end");
-}
-grid += txt(339, 82, "X") + txt(232, 15, "Y");
 const ux = (t) => 42 + 15.35 * t, uy = (y) => 146 - y * 0.735;
-const yawPoint = (p) => ux(p[0]).toFixed(2) + "," + uy(p[3]).toFixed(2);
+const yawPoint = (p) => ux(p[0]).toFixed(2) + "," + uy(p[1]).toFixed(2);
 let yawGrid = "";
 for (let x = 0; x <= 20; x += 4)
   yawGrid += ln(ux(x), 14, ux(x), 170) + txt(ux(x), 191, x + " s");
 for (let y of [-30, 0, 60, 120, 180])
   yawGrid += ln(42, uy(y), 349, uy(y), y === 0 ? "#97adb9" : line) +
     txt(36, uy(y) + 4, y + "°", gray, "end");
-yawGrid += path(D.xy.map(yawPoint), "#b7cbd2", 2);
-const points = D.xy.map(pair);
-let yawView = true, prev = "";
+const yawPoints = D.heading.map(yawPoint);
+yawGrid += path(yawPoints, "#b7cbd2", 2);
+let prev = "";
 function update(v) {
   let t = v - off,
     ci = cmd.findLastIndex((a) => a[0] <= t + 0.00001),
@@ -136,51 +122,26 @@ function update(v) {
       [...$(id).children].forEach((b, i) => b.classList.toggle("on", i == n));
     prev = ci + "-" + fi;
   }
-  if (t < D.xy[0][0]) {
-    $("map").innerHTML = yawView ? yawGrid : grid;
-    $("readout").textContent = "Live values start after the hold";
+  if (t < D.heading[0][0]) {
+    $("heading").innerHTML = yawGrid;
+    $("readout").textContent = "—";
     return;
   }
-  const k = D.xy.findIndex((p) => p[0] > t);
-  const a = D.xy[k - 1], b = D.xy[k];
-  const q = a.map((x, j) => x + ((b[j] - x) * (t - a[0])) / (b[0] - a[0]));
-  if (yawView) {
-    $("map").innerHTML = yawGrid +
-      path([...D.xy.slice(0, k), q].map(yawPoint), teal, 2.6) +
-      ln(ux(t), 14, ux(t), 170, ink, 1.2) +
-      dot(ux(t), uy(q[3]), 5.4, "white") + dot(ux(t), uy(q[3]), 3.8, teal);
-  } else {
-    const j = D.xy.findIndex((p) => p[0] >= t - 2);
-    $("map").innerHTML = grid +
-      path(points.slice(0, j + 1), "#b6c8d0", 1.2) +
-      path([...points.slice(j, k), pair(q)], teal, 2.5) +
-      dot(X(0), Y(0), 4, ink) + dot(X(0), Y(0), 2, "white") +
-      '<g transform="translate(' + X(q[1]) + ' ' + Y(q[2]) + ') rotate(' + (-q[3]) +
-      ')"><path d="M13 0L-7 -7L-4 0L-7 7Z" fill="#006e6b" stroke="white" stroke-width="1.6"/></g>';
-  }
-  $("readout").innerHTML =
-    "<span>X <b>" +
-    q[1].toFixed(3) +
-    " m</b></span><span>Y <b>" +
-    q[2].toFixed(3) +
-    " m</b></span><span>Δ yaw <b>" +
-    q[3].toFixed(1) +
-    "°</b></span>";
+  const k = D.heading.findLastIndex(([time]) => time <= t);
+  const [t0, y0] = D.heading[k];
+  const [t1, y1] = D.heading[k + 1] || D.heading[k];
+  const yaw = t1 === t0 ? y0 : y0 + (y1 - y0) * (t - t0) / (t1 - t0);
+  const trace = yawPoints.slice(0, k + 1);
+  trace.push(yawPoint([t, yaw]));
+  $("heading").innerHTML = yawGrid +
+    path(trace, teal, 2.6) +
+    ln(ux(t), 14, ux(t), 170, ink, 1.2) +
+    dot(ux(t), uy(yaw), 5.4, "white") + dot(ux(t), uy(yaw), 3.8, teal);
+  $("readout").textContent = yaw.toFixed(1) + "°";
 }
 let manual = false,
   timer,
   manualT = 0;
-function viewYaw(on) {
-  yawView = on;
-  $("hdBtn").setAttribute("aria-pressed", String(on));
-  $("xyBtn").setAttribute("aria-pressed", String(!on));
-  $("map").setAttribute("aria-label", on ? "Relative yaw over time" : "Onboard XY position and heading");
-  $("xyBtn").classList.toggle("on", !on);
-  $("hdBtn").classList.toggle("on", on);
-  update(manual ? manualT : f.currentTime);
-}
-$("xyBtn").onclick = () => viewYaw(false);
-$("hdBtn").onclick = () => viewYaw(true);
 // Leave the full comparison off the network until a play or seek action.
 function loadFilm() {
   if (f.querySelector("source[src]")) return;

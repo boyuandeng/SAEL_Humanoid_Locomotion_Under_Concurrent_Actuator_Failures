@@ -6,7 +6,7 @@ Open `index.html` directly or serve this directory as a static site. All paths a
 
 ## Experiments
 
-- Video I uses a web encode of the original anonymized comparison. The first failure and controller change precede the experiment clock by about 3 s. The clock starts 7.59 s into the movie. The clip ends about 18 s into a 20 s log. XY is an onboard estimate expressed in the initial horizontal coordinate frame.
+- Video I uses a web encode of the original anonymized comparison. The first failure and controller change precede the experiment clock by about 3 s. The clock starts 7.59 s into the movie. The clip ends about 18 s into a 20 s log.
 - Video II plays independent simulation and hardware files side by side. F4 through F8 each have three hardware recordings. The case and trial selectors also cover all 15 controller logs for F4 through F8. Without a video pair the page shows the joint configurations and replays the logs. The chart uses unwrapped yaw relative to the initial sample. Per-command changes use the endpoints of each 3 s interval. The ± values in the trial summary use the sample standard deviation.
 - Hardware clips are matched by filename and aligned to the experimental phases by observed motion. The camera and controller do not share a verified timecode. Use the logs for quantitative analysis.
 
@@ -18,7 +18,7 @@ The 16 hardware runs each contain a protocol and joint map (`metadata.json`), ti
 
 | Experiment | Hardware logs | Web view |
 | --- | --- | --- |
-| Video I | One 20 s run, 997 samples | Relative yaw over time by default. The XY view highlights the last two seconds of the unsmoothed track. Both views use all 997 samples, with live values interpolated at playback time. |
+| Video I | One 20 s run, 997 samples | Yaw relative to the starting heading. The curve uses all 997 samples, with the current angle interpolated at playback time. |
 | Video II | Three 12 s runs for each N from 2 to 6, 599 or 600 samples per run | Relative yaw resampled at 25 Hz, 301 points per run including both endpoints. All trials shows three traces and a per-command mean and sample SD while playing the first hardware trial. |
 
 The four Video II phases are Stand, Forward, Rotation and Combined. Each run summary records five boundary poses and the displacement and heading change for each phase. The table on the site reports heading changes in degrees for each phase.

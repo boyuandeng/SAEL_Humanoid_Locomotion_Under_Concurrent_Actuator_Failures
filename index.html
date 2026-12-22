@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAEL · Humanoid Locomotion Under Concurrent Actuator Failures</title>
-    <link rel="stylesheet" href="assets/style.css?v=12" />
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/mi-icon.png" />
+    <link rel="stylesheet" href="assets/style.css?v=13" />
     <script defer src="assets/scene.js?v=11"></script>
   </head>
   <body id="top">
@@ -63,19 +64,15 @@
               <div class="list" id="faultlist"></div>
               <div class="sep"></div>
               <div class="row">
-                <h3>Onboard estimate</h3>
-                <div class="legend" role="group" aria-label="Estimate view">
-                  <button id="hdBtn" class="on" aria-pressed="true">Yaw (°)</button>
-                  <button id="xyBtn" aria-pressed="false">XY (m)</button>
-                </div>
+                <h3>Heading change</h3>
+                <span class="mono" id="readout">—</span>
               </div>
               <svg
-                id="map"
+                id="heading"
                 role="img"
-                aria-label="Onboard position or heading over time"
+                aria-label="Onboard yaw relative to the starting heading, in degrees"
                 viewBox="0 0 370 211"
               ></svg>
-              <div class="row readout" id="readout"></div>
             </aside>
           </div>
           <div class="controls">
@@ -110,9 +107,8 @@
         <p class="caption">
           <b>Reading the replay.</b> The first failure triggers a policy switch and a 3 s hold. Each
           subsequent case replaces the active failures. The experiment clock starts after the hold.
-          Yaw is relative to the starting heading. The pale curve shows the full 20 s log.
-          In the XY view, teal traces the last 2 s and the arrow shows heading.
-          Position is an onboard estimate in the initial body frame, without external tracking.
+          The curve shows onboard yaw relative to the starting heading. The pale line covers the full
+          20 s log. The teal line follows playback.
           Video alignment is approximate. The recording ends about 18 s into the protocol.
         </p>
       </section>
@@ -232,8 +228,8 @@
     <footer>
       <span>Xiaomi Ultron &nbsp; / &nbsp; SAEL</span><a href="#top">Back to top ↑</a>
     </footer>
-    <script src="assets/measurements.js"></script>
+    <script src="assets/measurements.js?v=13"></script>
     <script src="assets/media.js?v=9"></script>
-    <script src="assets/player.js?v=9"></script>
+    <script src="assets/player.js?v=13"></script>
   </body>
 </html>
