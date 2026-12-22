@@ -145,7 +145,15 @@ let manual = false,
 // Leave the full comparison off the network until a play or seek action.
 function loadFilm() {
   if (f.querySelector("source[src]")) return;
-  for (const source of f.querySelectorAll("source")) source.src = source.dataset.src;
+  const mp4 = document.createElement("source");
+  mp4.type = 'video/mp4; codecs="avc1.64001F"';
+  mp4.src = "media/video1.mp4";
+  const webm = document.createElement("source");
+  webm.type = "video/webm";
+  webm.src = "media/video1.webm";
+  webm.addEventListener("error", fallback);
+  f.onerror = fallback;
+  f.append(mp4, webm);
   f.preload = "auto";
   f.load();
 }
@@ -206,12 +214,9 @@ function fallback() {
     "This browser cannot decode the video. The controls replay the log only.";
   update(manualT);
 }
-f.querySelector("source:last-child").addEventListener("error", fallback);
-f.onerror = fallback;
 f.onloadedmetadata = () => {
   if (manualT > 0 && Math.abs(f.currentTime - manualT) > 0.02) f.currentTime = manualT;
 };
-if (f.error) fallback();
 update(0);
 // Video II. One experiment clock drives the visible command and the yaw cursor.
 // During video playback the masked hardware track is the reference clock.
