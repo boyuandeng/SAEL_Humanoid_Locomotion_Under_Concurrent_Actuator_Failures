@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAEL · Humanoid Locomotion Under Concurrent Actuator Failures</title>
     <link rel="icon" type="image/png" sizes="64x64" href="assets/mi-icon.png" />
-    <link rel="stylesheet" href="assets/style.css?v=13" />
+    <link rel="stylesheet" href="assets/style.css?v=14" />
     <script defer src="assets/scene.js?v=11"></script>
   </head>
   <body id="top">
@@ -31,6 +31,14 @@
           How does a humanoid respond when leg actuators fail during walking? How much mobility
           remains as more joints lose control?
         </p>
+        <div class="deployment" role="note" aria-labelledby="deployment-title">
+          <h2 id="deployment-title">Industrial Deployment</h2>
+          <p>
+            The SAEL-trained policy has been officially integrated into Xiaomi Ultron’s core control
+            state machine as an emergency controller for leg actuator failures. Ultron has been
+            operating reliably at a Xiaomi factory.
+          </p>
+        </div>
       </header>
       <section id="i">
         <div class="eyebrow">Video I &nbsp; / &nbsp; Changing failures</div>
